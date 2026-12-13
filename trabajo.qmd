@@ -25,37 +25,283 @@ toc-location: left                            #- el índice a la izquierda {left
 
 ## Introducción
 
+Desde la crisis financiera de 2008 la deuda pública se ha convertido en una de las grandes preocupaciones de los países europeos. Los rescates bancarios, la crisis del euro y , más tarde, la pandemia del COVID obligaron a los gobiernos a endeudarse como nunca, y debido a esto muchos de ellos superan el límite del 60% del PIB que se fijó en el Tratado de Maastricht.
 
+Este trabajo analiza la deuda pública europea a partir de cuatro preguntas:
 
-
-## Las preguntas
-
+1. ¿Cuánta deuda tienen los países europeos y cómo ha evolucionado desde la crisis de 2008?
+2. ¿De qué está compuesta la deuda de estos países (plazos, instrumentos y quién la emite)?
+3. ¿Qué porcentaje de la renta nacional se va en pagar los intereses de la deuda?
+4. ¿Puede un país crecer acompañado de déficit?
 
 
 ## Datos
 
 
+### Librerías
+
+Para el análisis se han usado las siguientes librerías de R:
+
+```{r}
+#| label: librerias
+
+library(tidyverse)
+library(sf)
+library(gt)
+library(gtExtras)
+library(eurostat)
+library(countrycode)
+
+```
+
+### Datasets
+
+Todos los datos proceden de [Eurostat](https://ec.europa.eu/eurostat/), la oficina estadística de la unión europea. Los datos se descargaron una sola vez y se guardaron en la carpeta "/datos" para que la web no dependa de la conexión con Eurostat:
+
+```{r}
+#| label: datasets
+#| eval: false
+
+df_search <- search_eurostat(pattern = "debt" , type= "all")
+
+get_eurostat("gov_10dd_edpt1", time_format = "num") %>%
+  filter(str_length(geo) == 2 | geo %in% c("EU27_2020", "EA20")) %>%
+  label_eurostat(code = "geo") %>%
+  select(geo = geo_code,pais = geo,sector,unit,na_item,
+         year = TIME_PERIOD,valor = values) %>%
+  write_csv("./datos/eurostat_deuda.csv")
+
+get_eurostat_geospatial(resolution = "20", nuts_level = "0", year = 2024) %>%
+  select(geo,geometry) %>%
+  write_rds("./datos/geometrias_europa.rds")
+
+giscoR::gisco_get_countries(resolution = "20")%>%
+  select(geometry) %>%
+  write_rds("./datos/paises_fondo.rds")
+```
 
 
-## Resultados
+## ¿Cuánta deuda tienen los países europeos y cómo ha evolucionado?
+
+```{r}
+#| label: lectura-datos-bloque1
+
+df_euro <- read_csv("./datos/eurostat_deuda.csv")
+geometrias_europa <- read_rds("./datos/geometrias_europa.rds")
+paises_fondo <- read_rds("./datos/paises_fondo.rds")
+
+df <- df_euro %>%
+  filter(sector == "General government",
+         na_item == "Government consolidated gross debt",
+         unit == "Percentage of gross domestic product (GDP)")
+```
+
+```{r}
+#| label: calculos-inline-bloque1
+
+ue_2007 <- df %>% filter(year== 2007,geo== "EU27_2020") %>% pull(valor)
+ue_2014 <- df %>% filter(year== 2014,geo== "EU27_2020") %>% pull(valor)
+ue_2019 <- df %>% filter(year== 2019,geo== "EU27_2020") %>% pull(valor)
+ue_2020 <- df %>% filter(year== 2020,geo== "EU27_2020") %>% pull(valor)
+ue_2025 <- df %>% filter(year== 2025,geo== "EU27_2020") %>% pull(valor)
+
+esp_2007 <- df %>% filter(geo== "ES", year == 2007) %>% pull(valor)
+esp_2025 <- df %>% filter(geo== "ES", year == 2025) %>% pull(valor)
+
+paises_2025 <- df %>% filter(str_length(geo) == 2, year == 2025)
+n_paises  <- nrow(paises_2025)
+n_lim <- sum(paises_2025$valor > 60)
+```
+
+Para saber hasta qué punto la deuda pública es un problema en Europa, primero hay que ver **dónde está**.
+Este apartado reponde a tres preguntas: cómo se reparte actualmente la deuda entre países, cómo ha evolucionado en su conjunto desde el año 2000 y qué países han cambiado más desde la crisis de 2008.
+Como referencia y punto óptimo se usa el límite del **60% del PIB** fijado en el Tratado de Maastricht.
+
+### ¿Dónde se concentra la deuda pública?
+
+::: {.panel-tabset}
+
+## 2025
+
+```{r}
+#| label: fig-mapa1
+#| fig-width: 10
+#| fig-height: 9
+
+df_deuda <- df %>%
+  filter(str_length(geo) == 2, year ==2025)
+         
+
+df_mapa <- left_join(geometrias_europa,df_deuda, by = "geo")
+
+mapa1<- df_mapa%>%
+  ggplot() +
+  geom_sf(data = paises_fondo, fill = "grey90", color = "white", linewidth = 0.2) +
+  geom_sf(aes(fill=valor),color = "white")+
+  coord_sf(xlim = c(-25, 45), ylim = c(34, 72)) +
+  scale_fill_steps2(breaks = c(30,60,90,120),limits = c(0,150),midpoint = 60, low = "#085",
+                       mid = "#ffffbf", high = "#a50f15",na.value = "grey90") +
+  labs(title = "El sur, el más endeudado",
+       subtitle = "Deuda pública en % del PIB(2025). Límite de Maastricht(60%)",
+       fill = "% del PIB",
+       caption = "Fuente: Eurostat (gov_10dd_edpt1)") +
+  theme_void() +
+  theme(plot.title = element_text(face = "bold"))
+
+mapa1
+```
+
+## Evolución
+
+```{r}
+#| label: fig-mapa2
+#| fig-width: 10
+#| fig-height: 9
+
+df_deuda2 <- df %>%filter(str_length(geo)==2,
+                          year %in% c(2007,2012,2020,2025))
+  
+df_mapa2 <- inner_join(geometrias_europa,df_deuda2, by = "geo")
+
+mapa2 <- df_mapa2%>%
+  ggplot() +
+  geom_sf(data = paises_fondo, fill = "grey90", color = "white", linewidth = 0.2) +
+  geom_sf(aes(fill=valor),color = "white")+
+  coord_sf(xlim = c(-25, 45), ylim = c(34, 72)) +
+  scale_fill_steps2(breaks = c(30,60,90,120),limits = c(0,150),midpoint = 60, low = "#085",
+                    mid = "#ffffbf", high = "#a50f15",na.value = "grey90") +
+  facet_wrap(vars(year), ncol = 2) +
+  labs(title = "La crisis de 2008 y el COVID disparan la deuda",
+       subtitle = "Deuda pública en % del PIB(2007-2025). Límite de Maastricht(60%)",
+       fill = "% del PIB",
+       caption = "Fuente: Eurostat (gov_10dd_edpt1)") +
+  theme_void() +
+  theme(plot.title = element_text(face = "bold"))
 
 
 
+mapa2
 
-## Gráfico
+```
+
+:::
+
+En 2025, `r n_lim` de los `r n_paises` países superan el límite de Maastricht. La deuda no se reparte por igual: se concentra sobretodo en el sur y el oeste de Europa. Grecia es el país más endeudado, con un 146,1% del PIB, seguido de Italia, Francia, Bélgica y España, todos por encima del 100%. Por otra parte, los países del norte y este, destacando Estonia con un 24,1%, están bastante por debajo del límite.
+
+Este reparto no es nuevo, pero se ha agravado. En 2007 la mayoría de países estaba cerca o por debajo del 60%. En 2012, en plena crisis del euro, el sur había emporado y países como España o Irlanda habían dado un salto enorme. Después del COVID, la situación no ha mejorado mucho : el mapa de 2025 se parece mucho más al de 2020 que al de 2007.
+
+::: {.callout-note}
+## Cómo leer el mapa
+En verde, los países por debajo del 60 % del PIB, en naranja y rojo, los que lo superan. En gris, los países sin datos de Eurostat.
+:::
+
+### ¿Cómo ha evolucionado la deuda en el conjunto de Europa?
+
+```{r}
+#| label: fig-evolucion
+
+df_evol <- df %>%
+  filter(geo %in% c("EU27_2020", "EA20"),
+         year >= 2000) %>%
+  mutate(geo = if_else(geo == "EU27_2020",
+                       "UE", "Zona Euro"))
+
+df_evol_ult <- df_evol %>%
+  filter(year == max(year))
+
+gr_evol <- df_evol%>%
+  ggplot(aes(x = year, y = valor, color = geo)) +
+  annotate("rect", xmin = 2008, xmax = 2013, ymin = -Inf,
+           ymax = Inf, alpha = 0.15, fill = "grey") +
+  annotate("rect", xmin = 2020, xmax = 2023, ymin = -Inf,
+           ymax = Inf, alpha = 0.15, fill = "grey") +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 60, linetype = "dashed") +
+  geom_text(data = df_evol_ult, aes(label = geo), hjust = 0,nudge_x= 0.4, size = 3.5) +
+  scale_x_continuous(breaks = seq(2000, 2025, by = 5),
+                     expand = expansion(mult = c(0.02, 0.18)))+
+  scale_y_continuous(labels = scales::label_number(suffix = " %")) +
+  scale_color_manual(values = c("#7A1F2B", "#2c3e50")) +
+  annotate("text", x = 2010.5, y = 102, label = "Crisis financiera", color = "grey30")+
+  annotate("text", x = 2021.5, y = 102, label = "COVID", color = "grey30")+
+  labs ( title = "Impacto de la crisis y el COVID",
+         subtitle = "Evolución de la deuda pública en % del PIB de la UE y la Zona Euro, 2000-2025",
+         caption = "Línea discontinua: límite de Maastricht (60 %). Fuente: Eurostat (gov_10dd_edpt1)",   
+         x= NULL,
+         y= NULL,
+         color = NULL) +
+  theme_minimal() +
+  theme(legend.position = "none",
+        plot.title = element_text(face = "bold"))
+
+gr_evol
+
+```
+El gráfico muestra que la deuda europea no ha crecido de forma continua, sino a saltos, coincidiendo con dos crisis:
+
+- **Antes de 2008**, la deuda de la UE era estable e incluso estaba bajando: en 2007 marcó su mínimo, el `r ue_2007` % del PIB.
+- **Con la crisis financiera y del euro (2008-2013)**, subió hasta el `r ue_2014` % en 2014. Los países rescataron bancos, gastaron más en prestaciones por desempleo y recaudaron menos.
+- **Entre 2015 y 2019** bajó lentamente con la recuperación, hasta el `r ue_2019` %.
+- **El COVID** provocó el mayor salto en un solo año: en 2020 llegó al `r ue_2020` %, porque aumentó el gasto público justo cuando caía el PIB.
+- **Desde 2021** ha vuelto a bajar, en parte porque la inflación hizo crecer el PIB nominal, y en 2025 se sitúa en el `r ue_2025` %.
 
 
+La zona euro está siempre unos puntos por encima de la UE, porque incluye a los países más endeudados (Italia, Grecia, Francia, España o Bélgica), mientras que varios países de fuera del euro, como Polonia, Suecia o Chequia, tienen poca deuda y contrarestan beneficiando a la serie de la UE.
 
-## Tabla
+### ¿Qué países han cambiado más desde la crisis?
 
+```{r}
+#| label: tabl-deuda
 
+df_tabla <- df %>%
+  filter (str_length(geo) == 2,
+                    year %in% c(2007,2025)) %>%
+  pivot_wider(names_from = year, names_prefix = "deuda_",
+              values_from = valor) %>%
+  mutate(Variación = deuda_2025 - deuda_2007,
+         Maastricht = ifelse(deuda_2025<= 60, "✓","✗"),
+         Bandera = recode(geo, EL = "GR")) %>%
+  select(geo, pais, deuda_2025, deuda_2007,Variación,Maastricht,Bandera)
 
+tabla_minigraf <- df %>%
+  arrange(year) %>%
+  group_by(geo) %>%
+  summarise(evolucion = list(valor))
 
-## Interactivo
+df_tabla2 <- left_join(df_tabla,tabla_minigraf,by = "geo")
 
+df_tabla2 %>%
+  arrange(desc(deuda_2025)) %>%
+  gt(locale = "es") %>%
+  fmt_flag(columns = Bandera) %>%
+  fmt_number(columns = c(deuda_2007, deuda_2025),pattern = "{x} %")%>%
+  cols_label(pais = "País", deuda_2025= "Deuda 2025", deuda_2007= "Deuda 2007",Bandera="")%>%
+  tab_header(title= "Deuda pública por país") %>%
+  tab_source_note("Fuente: Eurostat (gov_10dd_edpt1)") %>%
+  gt_plt_sparkline(column = evolucion,type = "shaded", label = FALSE,
+                           palette = c("#7A1F2B", "black", "red", "blue", "#f3d6da")) %>%
+  tab_style(style = cell_fill(color = "grey90"),
+            locations = cells_body(rows  = geo =="ES"))%>%
+  data_color(columns = deuda_2025, method = "bin",
+              bins = c(0, 30, 60, 90, 120, 150),
+              palette = c("#7fbf7b", "#d6604d")) %>%
+  cols_align(align = "center") %>%
+  cols_align(align = "left", columns = pais) %>%
+  gtExtras::gt_theme_538(quiet = TRUE) 
 
+```
 
-## Extra: tablas, gráficos y mapas más vistosos
+La tabla resume país por país lo que muestran los mapas. La mayoría de países tiene hoy más deuda que antes de la crisis, y el minigráfico de cada fila deja ver los dos saltos de 2008 y 2020. España es un buen ejemplo: pasó del `r esp_2007` % del PIB en 2007, por debajo del límite de Maastricht, al `r esp_2025` % en 2025, un aumento de `r esp_2025 - esp_2007` puntos porcentuales.
+
+No todos los países siguen el mismo camino. Irlanda multiplicó su deuda con el rescate de su banca, pero la ha reducido mucho desde entonces gracias al fuerte crecimiento de su PIB. Otros, como Grecia o Italia, no han conseguido volver a los niveles anteriores a la crisis.
+
+::: {.callout-tip}
+## En resumen
+- La deuda pública europea está en torno al `r ue_2025` % del PIB, por encima del límite de Maastricht y se concentra en el sur y el oeste de Europa.
+- Ha crecido a saltos: la crisis de 2008 y el COVID la dispararon.
+- Las diferencias entre países son enormes: van del 24,1 % de Estonia al 146,1 % de Grecia.
+:::
+
 
 
 

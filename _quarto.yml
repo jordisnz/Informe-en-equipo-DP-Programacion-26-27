@@ -54,7 +54,7 @@ format:
 lang: es
 license: "CC BY"                #- la licencia del trabajo: sale al final de cada página
 crossref:
-  fig-title: "Gráfico"            #- (por defecto "Figura")
+  #fig-title: "Gráfico"            #- (por defecto "Figura")
   fig-prefix: "Gráfico"
   tbl-title: "Tabla"
 

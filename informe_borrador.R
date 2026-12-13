@@ -59,7 +59,7 @@ mapa2 <- df_mapa2%>%
   theme_void() +
   theme(plot.title = element_text(face = "bold"))
 
-##| fig-height: #| fig-width:
+
 
 mapa2
 
@@ -120,6 +120,7 @@ tabla_minigraf <- df %>%
 df_tabla2 <- left_join(df_tabla,tabla_minigraf,by = "geo")
 
 df_tabla2 %>%
+  arrange(desc(deuda_2025)) %>%
   gt() %>%
   fmt_flag(columns = Bandera) %>%
   fmt_number(columns = c(deuda_2007, deuda_2025),pattern = "{x} %")%>%
@@ -131,8 +132,8 @@ df_tabla2 %>%
             locations = cells_body(rows  = geo =="ES"))%>%
   data_color(columns = deuda_2025, method = "bin",
               bins = c(0, 30, 60, 90, 120, 150),
-              palette = c("darkgreen", "lightgreen", "lightyellow", "orange", "firebrick"))
+              palette = c("green","red"))
 
   
-           
+#ordenar por deuda 2025 o variacion / opciones interactivas/ cambiar colores           
 

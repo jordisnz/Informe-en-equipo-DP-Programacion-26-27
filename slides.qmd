@@ -17,4 +17,3 @@ format:
 execute:
   echo: false                   #- en las slides no se ve el código
 ---
-
