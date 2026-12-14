@@ -25,7 +25,7 @@ execute:
 3. ¿De qué está compuesta la deuda de estos países?
 4. ¿Qué parte de la renta nacional se va en pagar intereses?
 
-## ¿Cuánta deuda tienen los países europeos? {background-color="#7A1F2B"}
+## ¿Cuánta deuda tienen los países europeos? {background-color="#7A1F2B" .center}
 
 
 ```{r}
