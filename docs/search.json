@@ -40,5 +40,47 @@
     "title": "Evolución y Análisis Deuda Pública Europea",
     "section": "",
     "text": "Hola, somos Jordi Sanz, Alejandro Giménez, Álvaro Fernández, y Joan Gironés\nEsta web sirve para presentar nuestro trabajo en equipo para la asignatura “Programación y manejo de datos en la era del Big Data”, optativa de GECO en la Facultad de Economía de la Universitat de València.\nLa web de la asignatura está aquí y los trabajos de nuestros compañeros de curso pueden verse aquí.\nNuestro trabajo lleva por título: “Evolución y Análisis Deuda Pública Europea”. El objetivo es analizar cómo ha evolucionado la deuda pública en los países europeos desde el año 2000, compararla entre países y con los criterios de Maastricht, y ver cómo se relaciona con la renta, el déficit y el crecimiento económico, con datos de Eurostat.\nEl trabajo puede verse aquí, y las slides aquí.\n\n\n\nReutilizaciónCC BY 4.0"
+  },
+  {
+    "objectID": "slides.html#índice",
+    "href": "slides.html#índice",
+    "title": "Evolución y Análisis Deuda Pública Europea",
+    "section": "Índice",
+    "text": "Índice\n\n¿Cuánta deuda tienen los países europeos y cómo ha evolucionado desde la crisis de 2008?\n¿Puede un país crecer acompañado de déficit?\n¿De qué está compuesta la deuda de estos países?\n¿Qué parte de la renta nacional se va en pagar intereses?"
+  },
+  {
+    "objectID": "slides.html#cuánta-deuda-tienen-los-países-europeos",
+    "href": "slides.html#cuánta-deuda-tienen-los-países-europeos",
+    "title": "Evolución y Análisis Deuda Pública Europea",
+    "section": "¿Cuánta deuda tienen los países europeos?",
+    "text": "¿Cuánta deuda tienen los países europeos?"
+  },
+  {
+    "objectID": "slides.html#el-sur-el-más-endeudado",
+    "href": "slides.html#el-sur-el-más-endeudado",
+    "title": "Evolución y Análisis Deuda Pública Europea",
+    "section": "El sur, el más endeudado",
+    "text": "El sur, el más endeudado\n\n\n\n\n\n\n\n\n\n\n\n\n\nEn 2025, 12 de 27 países superan el 60 % de Maastricht\nGrecia (146,1 %), Italia, Francia, Bélgica y España, por encima del 100 %\nEl norte y el este, muy por debajo: Estonia, 24,1 %"
+  },
+  {
+    "objectID": "slides.html#la-crisis-de-2008-y-el-covid-disparan-la-deuda",
+    "href": "slides.html#la-crisis-de-2008-y-el-covid-disparan-la-deuda",
+    "title": "Evolución y Análisis Deuda Pública Europea",
+    "section": "La crisis de 2008 y el COVID disparan la deuda",
+    "text": "La crisis de 2008 y el COVID disparan la deuda\n\n\nEn 2007, casi toda Europa estaba cerca o por debajo del 60 %\nEn 2012 el sur ya se había oscurecido; 2025 se parece más a 2020 que a 2007"
+  },
+  {
+    "objectID": "slides.html#dos-crisis-dos-saltos-de-deuda",
+    "href": "slides.html#dos-crisis-dos-saltos-de-deuda",
+    "title": "Evolución y Análisis Deuda Pública Europea",
+    "section": "Dos crisis, dos saltos de deuda",
+    "text": "Dos crisis, dos saltos de deuda\n\n\nDe 62.4 % en 2007 a 89.4 % en 2020 (UE)\nDesde 2000, ni la UE ni la zona euro han bajado del 60 %"
+  },
+  {
+    "objectID": "slides.html#qué-países-han-cambiado-más",
+    "href": "slides.html#qué-países-han-cambiado-más",
+    "title": "Evolución y Análisis Deuda Pública Europea",
+    "section": "¿Qué países han cambiado más?",
+    "text": "¿Qué países han cambiado más?\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nDeuda pública por país\n\n\ngeo\nPaís\nDeuda 2025\nDeuda 2007\nVariación\nMaastricht\n\nevolucion\n\n\n\n\nEL\nGreece\n145,40 %\n104,60 %\n40.8\n✗\n\n\n\nGrecia\n\n\n\n\n\n    \n\n\n\nIT\nItaly\n136,70 %\n103,50 %\n33.2\n✗\n\n\n\nItalia\n\n\n\n\n\n    \n\n\n\nFR\nFrance\n115,70 %\n65,50 %\n50.2\n✗\n\n\n\nFrancia\n\n\n\n\n\n    \n\n\n\nBE\nBelgium\n108,10 %\n87,50 %\n20.6\n✗\n\n\n\nBélgica\n\n\n\n\n\n    \n\n\n\nES\nSpain\n100,50 %\n35,70 %\n64.8\n✗\n\n\n\nEspaña\n\n\n\n\n\n    \n\n\n\nPT\nPortugal\n89,20 %\n72,70 %\n16.5\n✗\n\n\n\nPortugal\n\n\n\n\n\n    \n\n\n\nFI\nFinland\n88,40 %\n36,00 %\n52.4\n✗\n\n\n\nFinlandia\n\n\n\n\n\n    \n\n\n\nAT\nAustria\n80,70 %\n65,80 %\n14.9\n✗\n\n\n\nAustria\n\n\n\n\n\n    \n\n\n\nHU\nHungary\n74,40 %\n65,60 %\n8.8\n✗\n\n\n\nHungría\n\n\n\n\n\n    \n\n\n\nSI\nSlovenia\n65,10 %\n22,90 %\n42.2\n✗\n\n\n\nEslovenia\n\n\n\n\n\n    \n\n\n\nDE\nGermany\n62,80 %\n63,70 %\n-0.9\n✗\n\n\n\nAlemania\n\n\n\n\n\n    \n\n\n\nSK\nSlovakia\n60,50 %\n30,40 %\n30.1\n✗\n\n\n\nEslovaquia\n\n\n\n\n\n    \n\n\n\nPL\nPoland\n59,60 %\n44,40 %\n15.2\n✓\n\n\n\nPolonia\n\n\n\n\n\n    \n\n\n\nRO\nRomania\n58,90 %\n11,90 %\n47.0\n✓\n\n\n\nRumanía\n\n\n\n\n\n    \n\n\n\nHR\nCroatia\n55,70 %\n37,10 %\n18.6\n✓\n\n\n\nCroacia\n\n\n\n\n\n    \n\n\n\nCY\nCyprus\n52,30 %\n55,70 %\n-3.4\n✓\n\n\n\nChipre\n\n\n\n\n\n    \n\n\n\nMT\nMalta\n46,30 %\n62,00 %\n-15.7\n✓\n\n\n\nMalta\n\n\n\n\n\n    \n\n\n\nLV\nLatvia\n46,20 %\n8,90 %\n37.3\n✓\n\n\n\nLetonia\n\n\n\n\n\n    \n\n\n\nNL\nNetherlands\n44,70 %\n42,80 %\n1.9\n✓\n\n\n\nPaíses Bajos\n\n\n\n\n\n    \n\n\n\nCZ\nCzechia\n44,20 %\n27,30 %\n16.9\n✓\n\n\n\nRepública Checa\n\n\n\n\n\n    \n\n\n\nLT\nLithuania\n39,30 %\n15,90 %\n23.4\n✓\n\n\n\nLituania\n\n\n\n\n\n    \n\n\n\nSE\nSweden\n35,10 %\n39,40 %\n-4.3\n✓\n\n\n\nSuecia\n\n\n\n\n\n    \n\n\n\nIE\nIreland\n34,80 %\n24,00 %\n10.8\n✓\n\n\n\nIrlanda\n\n\n\n\n\n    \n\n\n\nBG\nBulgaria\n29,90 %\n16,30 %\n13.6\n✓\n\n\n\nBulgaria\n\n\n\n\n\n    \n\n\n\nDK\nDenmark\n27,20 %\n29,50 %\n-2.3\n✓\n\n\n\nDinamarca\n\n\n\n\n\n    \n\n\n\nLU\nLuxembourg\n26,00 %\n8,10 %\n17.9\n✓\n\n\n\nLuxemburgo\n\n\n\n\n\n    \n\n\n\nEE\nEstonia\n24,00 %\n3,90 %\n20.1\n✓\n\n\n\nEstonia\n\n\n\n\n\n    \n\n\n\n\nFuente: Eurostat (gov_10dd_edpt1)"
   }
 ]

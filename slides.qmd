@@ -17,3 +17,215 @@ format:
 execute:
   echo: false                   #- en las slides no se ve el código
 ---
+
+## Índice
+
+1. ¿Cuánta deuda tienen los países europeos y cómo ha evolucionado desde la crisis de 2008?
+2. ¿Puede un país crecer acompañado de déficit?
+3. ¿De qué está compuesta la deuda de estos países?
+4. ¿Qué parte de la renta nacional se va en pagar intereses?
+
+## ¿Cuánta deuda tienen los países europeos? {background-color="#7A1F2B"}
+
+
+```{r}
+#| include: false
+
+library(tidyverse)
+library(sf)
+library(gt)
+library(gtExtras)
+library(eurostat)
+library(countrycode)
+
+df_euro <- read_csv("./datos/eurostat_deuda.csv")
+geometrias_europa <- read_rds("./datos/geometrias_europa.rds")
+paises_fondo <- read_rds("./datos/paises_fondo.rds")
+
+df <- df_euro %>%
+  filter(sector == "General government",
+         na_item == "Government consolidated gross debt",
+         unit == "Percentage of gross domestic product (GDP)")
+
+ue_2007 <- df %>% filter(year== 2007,geo== "EU27_2020") %>% pull(valor)
+ue_2014 <- df %>% filter(year== 2014,geo== "EU27_2020") %>% pull(valor)
+ue_2019 <- df %>% filter(year== 2019,geo== "EU27_2020") %>% pull(valor)
+ue_2020 <- df %>% filter(year== 2020,geo== "EU27_2020") %>% pull(valor)
+ue_2025 <- df %>% filter(year== 2025,geo== "EU27_2020") %>% pull(valor)
+
+esp_2007 <- df %>% filter(geo== "ES", year == 2007) %>% pull(valor)
+esp_2025 <- df %>% filter(geo== "ES", year == 2025) %>% pull(valor)
+
+paises_2025 <- df %>% filter(str_length(geo) == 2, year == 2025)
+n_paises  <- nrow(paises_2025)
+n_lim <- sum(paises_2025$valor > 60)
+
+df_deuda <- df %>%
+  filter(str_length(geo) == 2, year ==2025)
+         
+
+df_mapa <- left_join(geometrias_europa,df_deuda, by = "geo")
+
+mapa1<- df_mapa%>%
+  ggplot() +
+  geom_sf(data = paises_fondo, fill = "grey90", color = "white", linewidth = 0.2) +
+  geom_sf(aes(fill=valor),color = "white")+
+  coord_sf(xlim = c(-25, 45), ylim = c(34, 72)) +
+  scale_fill_steps2(breaks = c(30,60,90,120),limits = c(0,150),midpoint = 60, low = "#085",
+                       mid = "#ffffbf", high = "#a50f15",na.value = "grey90") +
+  labs(title = "El sur, el más endeudado",
+       subtitle = "Deuda pública en % del PIB(2025). Límite de Maastricht(60%)",
+       fill = "% del PIB",
+       caption = "Fuente: Eurostat (gov_10dd_edpt1)") +
+  theme_void() +
+  theme(plot.title = element_text(face = "bold"))
+
+df_deuda2 <- df %>%filter(str_length(geo)==2,
+                          year %in% c(2007,2012,2020,2025))
+  
+df_mapa2 <- inner_join(geometrias_europa,df_deuda2, by = "geo")
+
+mapa2 <- df_mapa2%>%
+  ggplot() +
+  geom_sf(data = paises_fondo, fill = "grey90", color = "white", linewidth = 0.2) +
+  geom_sf(aes(fill=valor),color = "white")+
+  coord_sf(xlim = c(-25, 45), ylim = c(34, 72)) +
+  scale_fill_steps2(breaks = c(30,60,90,120),limits = c(0,150),midpoint = 60, low = "#085",
+                    mid = "#ffffbf", high = "#a50f15",na.value = "grey90") +
+  facet_wrap(vars(year), ncol = 2) +
+  labs(title = "La crisis de 2008 y el COVID disparan la deuda",
+       subtitle = "Deuda pública en % del PIB(2007-2025). Límite de Maastricht(60%)",
+       fill = "% del PIB",
+       caption = "Fuente: Eurostat (gov_10dd_edpt1)") +
+  theme_void() +
+  theme(plot.title = element_text(face = "bold"))
+
+df_evol <- df %>%
+  filter(geo %in% c("EU27_2020", "EA20"),
+         year >= 2000) %>%
+  mutate(geo = if_else(geo == "EU27_2020",
+                       "UE", "Zona Euro"))
+
+df_evol_ult <- df_evol %>%
+  filter(year == max(year))
+
+gr_evol <- df_evol%>%
+  ggplot(aes(x = year, y = valor, color = geo)) +
+  annotate("rect", xmin = 2008, xmax = 2013, ymin = -Inf,
+           ymax = Inf, alpha = 0.15, fill = "grey") +
+  annotate("rect", xmin = 2020, xmax = 2023, ymin = -Inf,
+           ymax = Inf, alpha = 0.15, fill = "grey") +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 60, linetype = "dashed") +
+  geom_text(data = df_evol_ult, aes(label = geo), hjust = 0,nudge_x= 0.4, size = 3.5) +
+  scale_x_continuous(breaks = seq(2000, 2025, by = 5),
+                     expand = expansion(mult = c(0.02, 0.18)))+
+  scale_y_continuous(labels = scales::label_number(suffix = " %")) +
+  scale_color_manual(values = c("#7A1F2B", "#2c3e50")) +
+  annotate("text", x = 2010.5, y = 102, label = "Crisis financiera", color = "grey30")+
+  annotate("text", x = 2021.5, y = 102, label = "COVID", color = "grey30")+
+  labs ( title = "Impacto de la crisis y el COVID",
+         subtitle = "Evolución de la deuda pública en % del PIB de la UE y la Zona Euro, 2000-2025",
+         caption = "Línea discontinua: límite de Maastricht (60 %). Fuente: Eurostat (gov_10dd_edpt1)",   
+         x= NULL,
+         y= NULL,
+         color = NULL) +
+  theme_minimal() +
+  theme(legend.position = "none",
+        plot.title = element_text(face = "bold"))
+
+
+df_tabla <- df %>%
+  filter (str_length(geo) == 2,
+                    year %in% c(2007,2025)) %>%
+  pivot_wider(names_from = year, names_prefix = "deuda_",
+              values_from = valor) %>%
+  mutate(Variación = deuda_2025 - deuda_2007,
+         Maastricht = ifelse(deuda_2025<= 60, "✓","✗"),
+         Bandera = recode(geo, EL = "GR")) %>%
+  select(geo, pais, deuda_2025, deuda_2007,Variación,Maastricht,Bandera)
+
+tabla_minigraf <- df %>%
+  arrange(year) %>%
+  group_by(geo) %>%
+  summarise(evolucion = list(valor))
+
+df_tabla2 <- left_join(df_tabla,tabla_minigraf,by = "geo")
+
+tabla_deuda <- df_tabla2 %>%
+  arrange(desc(deuda_2025)) %>%
+  gt(locale = "es") %>%
+  fmt_flag(columns = Bandera) %>%
+  fmt_number(columns = c(deuda_2007, deuda_2025),pattern = "{x} %")%>%
+  cols_label(pais = "País", deuda_2025= "Deuda 2025", deuda_2007= "Deuda 2007",Bandera="")%>%
+  tab_header(title= "Deuda pública por país") %>%
+  tab_source_note("Fuente: Eurostat (gov_10dd_edpt1)") %>%
+  gt_plt_sparkline(column = evolucion,type = "shaded", label = FALSE,
+                           palette = c("#7A1F2B", "black", "red", "blue", "#f3d6da")) %>%
+  tab_style(style = cell_fill(color = "grey90"),
+            locations = cells_body(rows  = geo =="ES"))%>%
+  data_color(columns = deuda_2025, method = "bin",
+              bins = c(0, 30, 60, 90, 120, 150),
+              palette = c("#7fbf7b", "#d6604d")) %>%
+  cols_align(align = "center") %>%
+  cols_align(align = "left", columns = pais) %>%
+  gtExtras::gt_theme_538(quiet = TRUE) 
+
+```
+
+## El sur, el más endeudado
+
+::: {.columns}
+
+::: {.column width="65%"}
+```{r}
+#| fig-width: 10
+#| fig-height: 8
+mapa1
+```
+:::
+
+::: {.column width="35%"}
+::: {.incremental}
+- En 2025, **`r n_lim` de `r n_paises` países** superan el 60 % de Maastricht
+- **Grecia** (146,1 %), Italia, Francia, Bélgica y España, por encima del **100 %**
+- El norte y el este, muy por debajo: **Estonia**, 24,1 %
+:::
+:::
+
+:::
+
+## La crisis de 2008 y el COVID disparan la deuda
+
+```{r}
+#| fig-width: 16
+#| fig-height: 6.5
+mapa2
+```
+
+- En 2007, casi toda Europa estaba **cerca o por debajo del 60 %**
+- En 2012 el sur ya se había oscurecido; **2025 se parece más a 2020 que a 2007**
+
+
+## Dos crisis, dos saltos de deuda
+
+```{r}
+#| fig-width: 14
+#| fig-height: 6.5
+gr_evol
+```
+
+::: {.incremental}
+- De **`r ue_2007` %** en 2007 a **`r ue_2020` %** en 2020 (UE)
+- Desde 2000, ni la UE ni la zona euro han bajado del 60 %
+:::
+
+## ¿Qué países han cambiado más? {.smaller}
+
+```{r}
+tabla_deuda
+```
+
+
+
+
