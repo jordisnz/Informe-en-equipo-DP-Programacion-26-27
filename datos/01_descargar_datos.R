@@ -17,3 +17,10 @@ get_eurostat_geospatial(resolution = "20", nuts_level = "0", year = 2024) %>%
 giscoR::gisco_get_countries(resolution = "20")%>%
   select(geometry) %>%
   write_rds("./datos/paises_fondo.rds")
+
+get_eurostat("gov_10a_main", time_format = "num") |>
+  filter(unit == "PC_GDP", sector == "S13", na_item == "D41PAY") |>
+  filter(str_length(geo) == 2 | geo == "EU27_2020") |>
+  mutate(pais = label_eurostat(geo, dic = "geo")) |>
+  select(geo, pais, year = TIME_PERIOD, intereses_pib = values) |>
+  write_csv("./datos/eurostat_intereses.csv")
